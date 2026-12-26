@@ -34,8 +34,11 @@ command line, a log line or a Tool result.
 
 ## Requirements
 
-- Node.js 20+ (the Harness already provides this).
-- `git` on `PATH` (HTTPS remotes only).
+- Node.js 22.19+ (the Harness already provides this; DSH 0.3.0-rc.5 requires
+  Node 24.22.3+ or 26.13.1+, which the plugin inherits from the Harness).
+- `git` on `PATH` (HTTPS remotes only). On Windows, install Git for Windows so
+  the credential helper's shell is available; on macOS, `git` from Xcode
+  Command Line Tools is enough.
 - A GitHub **OAuth App** with the *device flow* enabled — one minute of setup,
   see below. (A device-flow-capable OAuth App client ID is public information;
   it is not a secret.)
@@ -47,7 +50,7 @@ command line, a log line or a Tool result.
 **From npm:**
 
 Use the Harness `plugin_manager` tool with `install_bundle` and the exact version
-`@ban-sky/dsh-github@1.2.0` as the target. The name carries a scope because
+`@ban-sky/dsh-github@1.3.0` as the target. The name carries a scope because
 `dsh-github` is taken on npm; the Release package contains the same code.
 
 **From a release (recommended):**
@@ -58,9 +61,9 @@ and the DSH GO phone app. It unpacks to `package/`. Open the
 browser where you are signed in, or use the GitHub CLI:
 
 ```bash
-gh release download v1.2.0 -R ban-sky/dsh-github   # needs gh auth login first
+gh release download v1.3.0 -R ban-sky/dsh-github   # needs gh auth login first
 sha256sum -c SHA256SUMS.txt
-tar -xzf dsh-github-1.2.0.tgz
+tar -xzf dsh-github-1.3.0.tgz
 ```
 
 > The plain `releases/download/...` URL of a **private** repository only accepts
@@ -73,9 +76,9 @@ Then install `package/` with the Harness `plugin_manager` tool
 (`install_bundle target:/path/to/package`). On a phone you can also run
 `dsh plugin --profile web add /path/to/package`.
 
-**Upgrading from 1.1.x:** only the Host half and the `dshGo` manifest changed;
-the Web settings page is untouched, so no restart is needed. Reconnect the phone
-app once to pick up the new panel and status strip.
+**Upgrading to 1.3.0:** adds DSH 0.3.0-rc.5 support and macOS/Windows host
+fixes. Replace the plugin, then restart the Host once so the new Host code
+loads; the phone app keeps working with the same manifest.
 
 **From a source checkout:** install this directory as a bundle (Settings →
 Plugins → install from directory, or the Harness `plugin_manager` tool with

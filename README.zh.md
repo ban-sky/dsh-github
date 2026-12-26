@@ -26,8 +26,10 @@ git config、命令行参数、日志或 Tool 返回值。
 
 ## 前置条件
 
-- Node.js 20+（Harness 已提供）。
-- `PATH` 中有 `git`（仅 HTTPS remote）。
+- Node.js 22.19+（Harness 已提供；DSH 0.3.0-rc.5 本身要求 Node 24.22.3+ 或 26.13.1+，
+  插件跟随 Harness 自带运行时）。
+- `PATH` 中有 `git`（仅 HTTPS remote）。Windows 请安装 Git for Windows（凭据 helper 需要
+  它自带的 sh）；macOS 安装 Xcode Command Line Tools 自带的 `git` 即可。
 - 一个启用了 **Device flow** 的 GitHub **OAuth App**：一分钟配置，见下。
   （Client ID 是公开信息，不是密钥。）
 - 未配置 OAuth App 时插件照常打开，会提示缺少什么，而不是静默失败。
@@ -37,7 +39,7 @@ git config、命令行参数、日志或 Tool 返回值。
 **从 npm 安装**：
 
 在 Harness 里用 `plugin_manager` 的 `install_bundle`，target 写精确版本
-`@ban-sky/dsh-github@1.2.0`。包名带 scope 是因为 `dsh-github` 在 npm 上已被他人
+`@ban-sky/dsh-github@1.3.0`。包名带 scope 是因为 `dsh-github` 在 npm 上已被他人
 占用；Release 里的安装包内容相同。
 
 **从 Release 下载安装包**（推荐）：
@@ -48,9 +50,9 @@ git config、命令行参数、日志或 Tool 返回值。
 [Releases](https://github.com/ban-sky/dsh-github/releases) 下载，或者用 GitHub CLI：
 
 ```bash
-gh release download v1.2.0 -R ban-sky/dsh-github   # 需要先 gh auth login
+gh release download v1.3.0 -R ban-sky/dsh-github   # 需要先 gh auth login
 sha256sum -c SHA256SUMS.txt
-tar -xzf dsh-github-1.2.0.tgz
+tar -xzf dsh-github-1.3.0.tgz
 ```
 
 > 私有仓库的 `releases/download/...` 直链只认浏览器登录态，API 令牌访问会
@@ -76,8 +78,9 @@ tar -xzf dsh-github-1.2.0.tgz
 
 本插件不提交任何插件市场，分发渠道只有 npm 与 GitHub Release。
 
-**从 1.1.x 升级：** 只改动了 Host 侧与 `dshGo` 清单，网页版设置页没有变化，
-装好 1.2.0 后不需要重启；手机 App 重新连一次即可拿到新的面板与状态条。
+**升级到 1.3.0：** 适配 DSH 0.3.0-rc.5，并修复 macOS / Windows 宿主兼容问题
+（Windows `~\` 路径、盘符相对路径与 UNC 路径校验、跨平台打包）。替换插件后重启一次
+Host 以加载新的 Host 代码；手机 App 沿用同一清单即可。
 
 ## 配置：创建 OAuth App
 

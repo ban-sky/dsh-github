@@ -6,6 +6,24 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.3.0] - 2026-12-26
+
+### 新增
+
+- **适配 DSH 0.3.0-rc.5。** `engines.dsh` 扩大到覆盖 0.3.0 的各 RC
+  （`>=0.2.1-rc.2 <0.4.0-0`）。本插件用到的 Host 接口
+  （`authorization.registerFlow`、`credentials`、`connection.fetch.register`、
+  `tools.register(tool)` 与客户端槽位注册）在 0.3.0-rc.5 中均未变。
+- **macOS 与 Windows 宿主支持。** `~\` 与 `~/` 同样展开；仓库路径拒绝 Windows
+  盘符相对路径（`C:foo`）与 UNC 形式；打包脚本改为传 `cwd` 而不是 `-C`，
+  可在 Windows 上运行。
+- 新增 CI 工作流（`verify` + `test`），覆盖 Ubuntu、macOS、Windows。
+
+### 变更
+
+- User-Agent 为 `dsh-github/1.3.0`。
+- 新增 `verify`、`test`、`pack`、`check:artifact` npm 脚本；未新增运行时依赖。
+
 ## [1.2.0] - 2026-11-25
 
 ### 新增

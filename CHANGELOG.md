@@ -6,6 +6,26 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-26
+
+### Added
+
+- **DSH 0.3.0-rc.5 support.** `engines.dsh` now covers the 0.3.0 release
+  candidates (`>=0.2.1-rc.2 <0.4.0-0`). The Host APIs this plugin uses —
+  `authorization.registerFlow`, `credentials`, `connection.fetch.register`,
+  `tools.register(tool)` and the client slot registration — are unchanged in
+  0.3.0-rc.5.
+- **macOS and Windows host support.** `~\` is expanded like `~/`; repository
+  paths reject Windows drive-relative (`C:foo`) and UNC forms; the tarball
+  builder runs on Windows (`tar` is invoked with `cwd` instead of `-C`).
+- A CI workflow (`verify` + `test`) on Ubuntu, macOS and Windows.
+
+### Changed
+
+- User-Agent is `dsh-github/1.3.0`.
+- Added `verify`, `test`, `pack` and `check:artifact` npm scripts; no runtime
+  dependency was added.
+
 ## [1.2.0] - 2026-11-25
 
 ### Added

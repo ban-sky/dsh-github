@@ -65,7 +65,9 @@ async function build(name) {
 
   const tarball = join(dist, `${name}.tgz`)
   await rm(tarball, { force: true })
-  execFileSync('tar', ['-czf', tarball, '-C', workdir, 'package'], { stdio: 'inherit' })
+  // `cwd` instead of `-C`: works on Windows too, where `-C` with a drive
+  // letter is parsed as a remote host by some tar builds.
+  execFileSync('tar', ['-czf', tarball, 'package'], { cwd: workdir, stdio: 'inherit' })
   return tarball
 }
 

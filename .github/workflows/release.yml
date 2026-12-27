@@ -89,9 +89,13 @@ jobs:
           fi
           : > "$RUNNER_TEMP/npmrc"
           printf '//registry.npmjs.org/:_authToken=%s\n' "$token" >> "$RUNNER_TEMP/npmrc"
-          echo "package: ${name}@${version}"
+          npm_tag="latest"
+          case "$version" in
+            *-*) npm_tag="next" ;;
+          esac
+          echo "package: ${name}@${version} (npm dist-tag: ${npm_tag})"
           echo "npm account: $(npm whoami --userconfig "$RUNNER_TEMP/npmrc" --registry https://registry.npmjs.org || echo '(whoami failed)')"
-          if ! npm publish --userconfig "$RUNNER_TEMP/npmrc" --access public --provenance; then
+          if ! npm publish --tag "$npm_tag" --userconfig "$RUNNER_TEMP/npmrc" --access public --provenance; then
             echo "::error::npm publish failed. A 404 on PUT means the scope in ${name} does not belong to that npm account, or the token may only read."
             exit 1
           fi
@@ -102,6 +106,12 @@ jobs:
           TAG: ${{ github.event.inputs.tag || inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes
+          version="$(node -p "require('./package.json').version")"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            case "$version" in
+              *-*) gh release create "$TAG" --title "$TAG" --generate-notes --prerelease ;;
+              *) gh release create "$TAG" --title "$TAG" --generate-notes ;;
+            esac
+          fi
           gh release upload "$TAG" dist/dsh-github-*.tgz dist/SHA256SUMS.txt --clobber
           gh release view "$TAG" --json assets --jq '.assets[].name'

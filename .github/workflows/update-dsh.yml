@@ -1,0 +1,107 @@
+name: update-dsh
+
+# Daily check of the official @deepseek-ai/dsh npm `latest` tag. When the DSH
+# version advances, the plugin version (dshVersion + bug-fix suffix), engines
+# range, User-Agent and README install references are updated, the checks run,
+# and the commit/tag is released through the reusable release workflow.
+on:
+  schedule:
+    # 02:23 UTC = 10:23 Asia/Shanghai. The script itself follows npm's `latest`
+    # dist-tag, so pre-releases such as the 0.4 line are not picked up until
+    # they become the official latest release.
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Optional DSH version to adapt to (defaults to npm latest)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: update-dsh
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.version.outputs.changed }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check the official DSH version
+        id: version
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          if [ -n "${TARGET:-}" ]; then
+            node scripts/version.mjs update-dsh --target "${TARGET}"
+          else
+            node scripts/version.mjs update-dsh
+          fi
+          if git diff --quiet -- package.json lib/github-api.js README.md README.zh.md; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Already adapted to the newest official DSH version."
+            exit 0
+          fi
+          version="$(node -p "require('./package.json').version")"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+          echo "Adapted to ${version}."
+
+      - name: Verify and test
+        if: steps.version.outputs.changed == 'true'
+        run: |
+          npm run verify
+          npm test
+
+      - name: Check the artifact
+        if: steps.version.outputs.changed == 'true'
+        run: |
+          npm run pack
+          npm run check:artifact
+
+      - name: Commit, tag and push
+        if: steps.version.outputs.changed == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          branch="${{ github.event.repository.default_branch }}"
+          version="${TAG#v}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json lib/github-api.js README.md README.zh.md
+          git commit -m "chore: adapt to DSH ${version}"
+          git pull --rebase origin "${branch}"
+          git push origin "HEAD:${branch}"
+          if git ls-remote --tags origin "refs/tags/${TAG}" | grep -q .; then
+            echo "Tag ${TAG} already exists; leaving it in place."
+          else
+            git tag "${TAG}"
+            git push origin "${TAG}"
+          fi
+
+  release:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.update.outputs.tag }}
+    secrets: inherit

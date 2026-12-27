@@ -6,6 +6,45 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0-rc.5] - 2026-12-27
+
+### Changed
+
+- **New version scheme: adapted DSH version + bug-fix suffix.** This release
+  replaces `1.3.0` with `0.3.0-rc.5`; bug fixes for the same DSH version use
+  `0.3.0-rc.5.1`, `0.3.0-rc.5.2`, … (for a stable DSH base the suffix is a
+  pre-release identifier, `0.4.0-1`, keeping versions valid SemVer).
+  `package.json` now records `dshVersion`,
+  `engines.dsh` is `^0.3.0-rc.5`, and the User-Agent is
+  `dsh-github/0.3.0-rc.5`.
+- `@deepseek-ai/dsh` is followed through npm's `latest` tag. While the 0.4 line
+  is still a pre-release the adaptation stays on the official latest
+  `0.3.0-rc.5`.
+
+### Fixed
+
+- **macOS login timeout.** GitHub requests (device flow and REST) and git
+  clone/pull/push now use the macOS system proxy read from `scutil --proxy`,
+  and the Windows per-user Internet Settings proxy, when no proxy environment
+  variable is set. Environment variables (`HTTPS_PROXY`, `HTTP_PROXY`,
+  `ALL_PROXY`, `NO_PROXY`, lowercase preferred) still win, which also makes
+  the Docker/CI setup work out of the box. HTTP/HTTPS proxies are tunneled
+  through `CONNECT`; PAC, auto-detect and SOCKS are not guessed at.
+- Requests time out after 30 seconds and report `network-timeout`, with
+  localized English/Chinese guidance to check the network or configure a proxy
+  instead of only a generic connection error.
+
+### Added
+
+- A zero-dependency proxy module and unit tests for proxy URL parsing,
+  `NO_PROXY`/exception matching, environment resolution and macOS/Windows
+  system-proxy parsing.
+- `scripts/version.mjs` (`update-dsh` and `bump-bugfix`) and the daily
+  `update-dsh` workflow: it checks the official npm `latest` version, updates
+  the version/engines/User-Agent/README references, runs the checks and
+  releases through the reusable release workflow.
+- Windows/Docker compatibility coverage in the README and proxy tests.
+
 ## [1.3.0] - 2026-12-26
 
 ### Added

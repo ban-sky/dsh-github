@@ -16,6 +16,12 @@ on:
         description: Existing tag to (re)build, e.g. v0.3.0
         required: true
         type: string
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag to build and publish
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -23,7 +29,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  group: release-${{ github.event.inputs.tag || inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -35,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
+          ref: ${{ github.event.inputs.tag || inputs.tag || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           # package.json declares node >=22.19, so build on a supported runtime.
@@ -93,7 +99,7 @@ jobs:
       - name: Publish the release assets
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          TAG: ${{ github.event.inputs.tag || inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes

@@ -1,17 +1,20 @@
 {
   "name": "@ban-sky/dsh-github",
-  "version": "1.3.0",
+  "version": "0.3.0-rc.5",
+  "dshVersion": "0.3.0-rc.5",
   "description": "GitHub integration for DSH: official device-flow sign-in, repository creation, cloning, pull, commit and push. Security first.",
   "type": "module",
   "scripts": {
     "verify": "node scripts/verify.mjs",
     "test": "node --test test/*.test.js",
     "pack": "node scripts/pack.mjs",
-    "check:artifact": "node scripts/check-artifact.mjs"
+    "check:artifact": "node scripts/check-artifact.mjs",
+    "version:update-dsh": "node scripts/version.mjs update-dsh",
+    "version:bump-bugfix": "node scripts/version.mjs bump-bugfix"
   },
   "engines": {
     "node": ">=22.19",
-    "dsh": ">=0.2.1-rc.2 <0.4.0-0"
+    "dsh": "^0.3.0-rc.5"
   },
   "exports": {
     ".": "./index.js",

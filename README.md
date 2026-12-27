@@ -45,12 +45,66 @@ command line, a log line or a Tool result.
 - Until an OAuth App is configured the plugin still opens; it explains what is
   missing instead of failing silently.
 
+## Versioning
+
+From release `0.3.0-rc.5` on, the plugin version follows the adapted DSH
+version. A bug fix for the same DSH version appends a numeric suffix:
+`0.3.0-rc.5` → `0.3.0-rc.5.1` → `0.3.0-rc.5.2`. Moving to a new DSH version
+resets the suffix (`0.4.0`). When the adapted DSH version has no prerelease
+part, the suffix is a pre-release identifier instead (`0.4.0` → `0.4.0-1` →
+`0.4.0-2`), because a fourth numeric component such as `0.4.0.1` is not valid
+SemVer. `package.json` records the adaptation in `dshVersion`, and
+`engines.dsh` is `^<dshVersion>`.
+
+The `update-dsh` workflow checks npm's `latest` tag for `@deepseek-ai/dsh` once
+a day. When the official latest version advances, it updates the plugin
+version, `engines.dsh`, the User-Agent and the README install references, runs
+`verify`, the tests and the package check, then tags and releases the result.
+Pre-release lines are not followed until npm marks them as `latest`; the 0.4
+line is not selected while `0.3.0-rc.5` is the official latest release.
+To do the same by hand:
+
+```bash
+npm run version:update-dsh                 # track npm latest
+npm run version:update-dsh -- --target 0.4.0
+npm run version:bump-bugfix                # 0.3.0-rc.5 → 0.3.0-rc.5.1
+```
+
+## Networks and proxies
+
+GitHub requests — the OAuth device flow, the REST API and git clone/pull/push —
+use the standard proxy environment variables first:
+`HTTPS_PROXY`/`https_proxy`, `HTTP_PROXY`/`http_proxy`, `ALL_PROXY`/`all_proxy`
+and `NO_PROXY`/`no_proxy`. Lowercase names win when both forms exist. This is
+the supported way to configure Docker and CI, for example:
+
+```bash
+docker run \
+  -e HTTPS_PROXY=http://host.docker.internal:7890 \
+  -e NO_PROXY=localhost,127.0.0.1,host.docker.internal \
+  ...
+```
+
+When no proxy variable is set, the plugin reads the operating system proxy:
+on macOS from `/usr/sbin/scutil --proxy` (HTTP/HTTPS proxy and exception list),
+on Windows from the per-user Internet Settings registry key
+(`ProxyEnable`/`ProxyServer`/`ProxyOverride`). Linux and Docker rely on the
+environment variables. Only HTTP/HTTPS proxies (HTTPS via `CONNECT`) are
+supported; PAC files, auto-detect and SOCKS proxies are not guessed at — set an
+HTTP proxy in `HTTPS_PROXY` in that case, for example
+`http://user:password@host:port` when the proxy needs authentication.
+
+Requests time out after 30 seconds with a `network-timeout` error that tells
+you to check the network or configure a proxy. This is the fix for the macOS
+login timeout that occurred when the system proxy was enabled but DSH itself
+had no proxy environment variables.
+
 ## Install
 
 **From npm:**
 
 Use the Harness `plugin_manager` tool with `install_bundle` and the exact version
-`@ban-sky/dsh-github@1.3.0` as the target. The name carries a scope because
+`@ban-sky/dsh-github@0.3.0-rc.5` as the target. The name carries a scope because
 `dsh-github` is taken on npm; the Release package contains the same code.
 
 **From a release (recommended):**
@@ -61,9 +115,9 @@ and the DSH GO phone app. It unpacks to `package/`. Open the
 browser where you are signed in, or use the GitHub CLI:
 
 ```bash
-gh release download v1.3.0 -R ban-sky/dsh-github   # needs gh auth login first
+gh release download v0.3.0-rc.5 -R ban-sky/dsh-github   # needs gh auth login first
 sha256sum -c SHA256SUMS.txt
-tar -xzf dsh-github-1.3.0.tgz
+tar -xzf dsh-github-0.3.0-rc.5.tgz
 ```
 
 > The plain `releases/download/...` URL of a **private** repository only accepts
@@ -76,9 +130,12 @@ Then install `package/` with the Harness `plugin_manager` tool
 (`install_bundle target:/path/to/package`). On a phone you can also run
 `dsh plugin --profile web add /path/to/package`.
 
-**Upgrading to 1.3.0:** adds DSH 0.3.0-rc.5 support and macOS/Windows host
-fixes. Replace the plugin, then restart the Host once so the new Host code
-loads; the phone app keeps working with the same manifest.
+**Upgrading from 1.3.0 (or earlier):** this release introduces the DSH-adaptation version
+scheme (`1.3.0` is superseded by `0.3.0-rc.5`), fixes the macOS login timeout
+by honoring system and environment proxies for GitHub requests and git, and
+improves Windows/Docker compatibility. Replace the plugin, then restart the
+Host once so the new Host code loads; the phone app keeps working with the
+same manifest.
 
 **From a source checkout:** install this directory as a bundle (Settings →
 Plugins → install from directory, or the Harness `plugin_manager` tool with

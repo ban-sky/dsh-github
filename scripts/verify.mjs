@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isSemver } from './version.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
@@ -27,9 +28,12 @@ function fail(message) {
 
 /** Every source file that ships or runs at build time. @returns {string[]} */
 function sourceFiles() {
-  const files = ['index.js', 'client.js', 'scripts/pack.mjs']
+  const files = ['index.js', 'client.js']
   for (const entry of readdirSync(join(root, 'lib')).sort()) {
     if (entry.endsWith('.js')) files.push(`lib/${entry}`)
+  }
+  for (const entry of readdirSync(join(root, 'scripts')).sort()) {
+    if (entry.endsWith('.mjs')) files.push(`scripts/${entry}`)
   }
   return files
 }
@@ -40,8 +44,23 @@ for (const file of sourceFiles()) {
 
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 if (manifest.name !== '@ban-sky/dsh-github') fail('package.json name changed')
-if (typeof manifest.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(manifest.version)) {
-  fail('package.json version is not semver')
+if (!isSemver(manifest.version)) fail('package.json version is not semver')
+if (!isSemver(manifest.dshVersion)) fail('package.json dshVersion is missing or not semver')
+// Version policy: the plugin version is the adapted DSH version, optionally
+// followed by a numeric bug-fix suffix (`0.3.0-rc.5.1` for a prerelease DSH
+// base, `0.4.0-1` for a stable one) so that every version stays valid SemVer.
+const bugfixSeparator = manifest.dshVersion.includes('-') ? '.' : '-'
+const bugfixPrefix = `${manifest.dshVersion}${bugfixSeparator}`
+let followsPolicy = manifest.version === manifest.dshVersion
+if (!followsPolicy && manifest.version.startsWith(bugfixPrefix)) {
+  followsPolicy = /^[1-9]\d*$/.test(manifest.version.slice(bugfixPrefix.length))
+}
+if (!followsPolicy) {
+  fail(`package.json version ${manifest.version} does not follow dshVersion ${manifest.dshVersion} (+ bug-fix suffix)`)
+}
+const expectedRange = `^${manifest.dshVersion}`
+if (manifest.engines?.dsh !== expectedRange) {
+  fail(`package.json engines.dsh must be ${expectedRange}`)
 }
 if (typeof manifest.engines?.dsh !== 'string' || manifest.engines.dsh === '') {
   fail('package.json is missing engines.dsh')

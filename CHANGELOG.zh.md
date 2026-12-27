@@ -6,6 +6,38 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.3.0-rc.5] - 2026-12-27
+
+### 变更
+
+- **新版本号规则：DSH 适配版本 + bug 修复序号。** 本版本用 `0.3.0-rc.5` 取代
+  `1.3.0`；同一 DSH 版本的 bug 修复使用 `0.3.0-rc.5.1`、`0.3.0-rc.5.2`……
+  （稳定版 DSH 的后缀改用预发布标识，如 `0.4.0-1`，保证版本号是合法 SemVer）。
+  `package.json` 新增 `dshVersion`，`engines.dsh` 为 `^0.3.0-rc.5`，
+  User-Agent 为 `dsh-github/0.3.0-rc.5`。
+- 跟随 npm 上 `@deepseek-ai/dsh` 的 `latest` 标签。0.4 目前仍是预发布线，
+  因此当前适配保持官方 latest `0.3.0-rc.5`。
+
+### 修复
+
+- **macOS 登录超时。** 未设置代理环境变量时，GitHub 请求（设备码流程与 REST）
+  和 git clone/pull/push 会使用从 `scutil --proxy` 读取的 macOS 系统代理，以及
+  Windows 当前用户 Internet Settings 里的代理设置。代理环境变量
+  （`HTTPS_PROXY`、`HTTP_PROXY`、`ALL_PROXY`、`NO_PROXY`，小写优先）仍然优先，
+  所以 Docker/CI 也能直接配置。HTTP/HTTPS 代理通过 `CONNECT` 隧道转发；不会猜测
+  PAC、自动发现或 SOCKS。
+- 请求 30 秒超时回报 `network-timeout`，并给出中英文的“检查网络或配置代理”提示，
+  不再只显示笼统的连接失败。
+
+### 新增
+
+- 零运行时依赖的代理模块及单元测试：代理 URL 解析、`NO_PROXY`/例外匹配、
+  环境变量解析、macOS/Windows 系统代理解析。
+- `scripts/version.mjs`（`update-dsh` 与 `bump-bugfix`）和每日运行的
+  `update-dsh` 工作流：检查官方 npm `latest` 版本，更新版本号/engines/
+  User-Agent/README 引用，运行检查，并通过可复用的 release 工作流发布。
+- README 中的 Windows/Docker 兼容说明与代理测试。
+
 ## [1.3.0] - 2026-12-26
 
 ### 新增

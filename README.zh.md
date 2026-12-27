@@ -34,12 +34,57 @@ git config、命令行参数、日志或 Tool 返回值。
   （Client ID 是公开信息，不是密钥。）
 - 未配置 OAuth App 时插件照常打开，会提示缺少什么，而不是静默失败。
 
+## 版本号与自动更新
+
+从 `0.3.0-rc.5` 开始，插件版本号跟随所适配的 DSH 版本；同一 DSH 版本的 bug
+修复在末尾追加数字后缀：`0.3.0-rc.5` → `0.3.0-rc.5.1` → `0.3.0-rc.5.2`；
+切到新的 DSH 版本时后缀清零（如 `0.4.0`）。`package.json` 用 `dshVersion`
+记录适配的 DSH 版本，`engines.dsh` 为 `^<dshVersion>`。当适配的 DSH 版本没有
+预发布段时，bug 修复后缀改用预发布标识（`0.4.0` → `0.4.0-1` → `0.4.0-2`），
+因为 `0.4.0.1` 这种四段数字不是合法 SemVer。
+
+`update-dsh` 工作流每天检查一次 npm 上 `@deepseek-ai/dsh` 的 `latest` 标签。
+官方最新版前进时，它会更新插件版本号、`engines.dsh`、User-Agent 和 README
+里的安装版本引用，运行 `verify`、测试和打包校验，然后打 tag 并发布。
+预发布线在成为 npm 的 `latest` 之前不会被追随；目前 `latest` 仍是
+`0.3.0-rc.5`，所以暂不会切到 0.4 线。也可以手动执行：
+
+```bash
+npm run version:update-dsh                 # 跟随 npm latest
+npm run version:update-dsh -- --target 0.4.0
+npm run version:bump-bugfix                # 0.3.0-rc.5 → 0.3.0-rc.5.1
+```
+
+## 网络与代理
+
+GitHub 请求（设备码登录、REST API、git clone/pull/push）优先使用标准代理环境
+变量：`HTTPS_PROXY`/`https_proxy`、`HTTP_PROXY`/`http_proxy`、
+`ALL_PROXY`/`all_proxy`、`NO_PROXY`/`no_proxy`；同时存在时小写优先。Docker 和
+CI 就通过这种方式配置，例如：
+
+```bash
+docker run \
+  -e HTTPS_PROXY=http://host.docker.internal:7890 \
+  -e NO_PROXY=localhost,127.0.0.1,host.docker.internal \
+  ...
+```
+
+没有设置代理环境变量时，插件会读取操作系统的代理设置：macOS 读取
+`/usr/sbin/scutil --proxy`（HTTP/HTTPS 代理与例外列表），Windows 读取当前用户的
+Internet Settings 注册表键（`ProxyEnable`/`ProxyServer`/`ProxyOverride`）；
+Linux 与 Docker 只使用环境变量。代理仅支持 HTTP/HTTPS（HTTPS 通过 `CONNECT`
+隧道），不会猜测 PAC、自动发现或 SOCKS 代理；遇到这类配置请把一个 HTTP 代理填进
+`HTTPS_PROXY`，需要认证时写成 `http://user:password@host:port`。
+
+请求 30 秒超时会报 `network-timeout`，提示检查网络或配置代理。这就是此前 macOS
+开启系统代理、而 DSH 自身没有代理环境变量时登录超时的修复。
+
 ## 安装
 
 **从 npm 安装**：
 
 在 Harness 里用 `plugin_manager` 的 `install_bundle`，target 写精确版本
-`@ban-sky/dsh-github@1.3.0`。包名带 scope 是因为 `dsh-github` 在 npm 上已被他人
+`@ban-sky/dsh-github@0.3.0-rc.5`。包名带 scope 是因为 `dsh-github` 在 npm 上已被他人
 占用；Release 里的安装包内容相同。
 
 **从 Release 下载安装包**（推荐）：
@@ -50,9 +95,9 @@ git config、命令行参数、日志或 Tool 返回值。
 [Releases](https://github.com/ban-sky/dsh-github/releases) 下载，或者用 GitHub CLI：
 
 ```bash
-gh release download v1.3.0 -R ban-sky/dsh-github   # 需要先 gh auth login
+gh release download v0.3.0-rc.5 -R ban-sky/dsh-github   # 需要先 gh auth login
 sha256sum -c SHA256SUMS.txt
-tar -xzf dsh-github-1.3.0.tgz
+tar -xzf dsh-github-0.3.0-rc.5.tgz
 ```
 
 > 私有仓库的 `releases/download/...` 直链只认浏览器登录态，API 令牌访问会
@@ -78,8 +123,9 @@ tar -xzf dsh-github-1.3.0.tgz
 
 本插件不提交任何插件市场，分发渠道只有 npm 与 GitHub Release。
 
-**升级到 1.3.0：** 适配 DSH 0.3.0-rc.5，并修复 macOS / Windows 宿主兼容问题
-（Windows `~\` 路径、盘符相对路径与 UNC 路径校验、跨平台打包）。替换插件后重启一次
+**从 1.3.0（或更早版本）升级：** 本次改用「DSH 适配版本 + bug 修复序号」方案
+（`1.3.0` 由 `0.3.0-rc.5` 取代），修复 macOS 登录超时（GitHub 请求和 git 现在都会
+使用系统代理或代理环境变量），并改善 Windows / Docker 兼容性。替换插件后重启一次
 Host 以加载新的 Host 代码；手机 App 沿用同一清单即可。
 
 ## 配置：创建 OAuth App

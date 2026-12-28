@@ -34,7 +34,7 @@ command line, a log line or a Tool result.
 
 ## Requirements
 
-- Node.js 22.19+ (the Harness already provides this; DSH 0.3.0-rc.5 requires
+- Node.js 22.19+ (the Harness already provides this; DSH 0.4.0-rc.1 requires
   Node 24.22.3+ or 26.13.1+, which the plugin inherits from the Harness).
 - `git` on `PATH` (HTTPS remotes only). On Windows, install Git for Windows so
   the credential helper's shell is available; on macOS, `git` from Xcode
@@ -104,7 +104,7 @@ had no proxy environment variables.
 **From npm:**
 
 Use the Harness `plugin_manager` tool with `install_bundle` and the exact version
-`@ban-sky/dsh-github@0.3.0-rc.5` as the target. The name carries a scope because
+`@ban-sky/dsh-github@0.4.0-rc.1` as the target. The name carries a scope because
 `dsh-github` is taken on npm; the Release package contains the same code.
 
 **From a release (recommended):**
@@ -115,9 +115,9 @@ and the DSH GO phone app. It unpacks to `package/`. Open the
 browser where you are signed in, or use the GitHub CLI:
 
 ```bash
-gh release download v0.3.0-rc.5 -R ban-sky/dsh-github   # needs gh auth login first
+gh release download v0.4.0-rc.1 -R ban-sky/dsh-github   # needs gh auth login first
 sha256sum -c SHA256SUMS.txt
-tar -xzf dsh-github-0.3.0-rc.5.tgz
+tar -xzf dsh-github-0.4.0-rc.1.tgz
 ```
 
 > The plain `releases/download/...` URL of a **private** repository only accepts

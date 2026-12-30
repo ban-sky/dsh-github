@@ -26,7 +26,7 @@ git config、命令行参数、日志或 Tool 返回值。
 
 ## 前置条件
 
-- Node.js 22.19+（Harness 已提供；DSH 0.4.0-rc.1 本身要求 Node 24.22.3+ 或 26.13.1+，
+- Node.js 22.19+（Harness 已提供；DSH 0.4.0-rc.2 本身要求 Node 24.22.3+ 或 26.13.1+，
   插件跟随 Harness 自带运行时）。
 - `PATH` 中有 `git`（仅 HTTPS remote）。Windows 请安装 Git for Windows（凭据 helper 需要
   它自带的 sh）；macOS 安装 Xcode Command Line Tools 自带的 `git` 即可。
@@ -84,7 +84,7 @@ Linux 与 Docker 只使用环境变量。代理仅支持 HTTP/HTTPS（HTTPS 通�
 **从 npm 安装**：
 
 在 Harness 里用 `plugin_manager` 的 `install_bundle`，target 写精确版本
-`@ban-sky/dsh-github@0.4.0-rc.1`。包名带 scope 是因为 `dsh-github` 在 npm 上已被他人
+`@ban-sky/dsh-github@0.4.0-rc.2`。包名带 scope 是因为 `dsh-github` 在 npm 上已被他人
 占用；Release 里的安装包内容相同。
 
 **从 Release 下载安装包**（推荐）：
@@ -95,9 +95,9 @@ Linux 与 Docker 只使用环境变量。代理仅支持 HTTP/HTTPS（HTTPS 通�
 [Releases](https://github.com/ban-sky/dsh-github/releases) 下载，或者用 GitHub CLI：
 
 ```bash
-gh release download v0.4.0-rc.1 -R ban-sky/dsh-github   # 需要先 gh auth login
+gh release download v0.4.0-rc.2 -R ban-sky/dsh-github   # 需要先 gh auth login
 sha256sum -c SHA256SUMS.txt
-tar -xzf dsh-github-0.4.0-rc.1.tgz
+tar -xzf dsh-github-0.4.0-rc.2.tgz
 ```
 
 > 私有仓库的 `releases/download/...` 直链只认浏览器登录态，API 令牌访问会
